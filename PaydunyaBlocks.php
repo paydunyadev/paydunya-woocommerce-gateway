@@ -1,52 +1,62 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 use Automattic\WooCommerce\Blocks\Payments\Integrations\AbstractPaymentMethodType;
 
 final class Paydunya_Blocks extends AbstractPaymentMethodType
 {
+    /** Must match the gateway id: WooCommerce exposes the data as "paydunya_data". */
+    protected $name = 'paydunya';
 
+    /** @var WC_Paydunya|null */
     private $gateway;
-    protected $name = 'paydunya_gateway'; // your payment gateway name
 
     public function initialize()
     {
-        $this->settings = get_option('woocommerce_paydunya_gateway_settings', []);
-        $this->gateway = new WC_Paydunya();
+        $this->settings = get_option('woocommerce_paydunya_settings', array());
+    }
+
+    private function gateway()
+    {
+        if ($this->gateway === null) {
+            $gateways = WC()->payment_gateways() ? WC()->payment_gateways()->payment_gateways() : array();
+            $this->gateway = isset($gateways['paydunya']) ? $gateways['paydunya'] : new WC_Paydunya();
+        }
+
+        return $this->gateway;
     }
 
     public function is_active()
     {
-        return $this->gateway->is_available();
+        return $this->gateway()->is_available();
     }
 
     public function get_payment_method_script_handles()
     {
-
         wp_register_script(
             'paydunya-blocks-integration',
-            plugin_dir_url(__FILE__) . 'js/checkout.js',
-            [
-                'wc-blocks-registry',
-                'wc-settings',
-                'wp-element',
-                'wp-html-entities',
-                'wp-i18n',
-            ],
-            null,
+            plugins_url('js/checkout.js', PAYDUNYA_WC_FILE),
+            array('wc-blocks-registry', 'wc-settings', 'wp-element', 'wp-html-entities', 'wp-i18n'),
+            PAYDUNYA_WC_VERSION,
             true
         );
         if (function_exists('wp_set_script_translations')) {
-            wp_set_script_translations('paydunya-blocks-integration');
+            wp_set_script_translations('paydunya-blocks-integration', 'paydunya');
         }
-        return ['paydunya-blocks-integration'];
+
+        return array('paydunya-blocks-integration');
     }
 
     public function get_payment_method_data()
     {
-        return [
-            'title' => $this->gateway->title,
-            'description' => $this->gateway->description,
-            'icon' => plugin_dir_url(__DIR__) . 'assets/images/logo.png',
-        ];
+        return array(
+            'title' => $this->gateway()->get_title(),
+            'description' => wp_strip_all_tags($this->gateway()->get_description()),
+            'icon' => plugins_url('assets/images/Icone.svg', PAYDUNYA_WC_FILE),
+            'supports' => array_values(array_filter($this->gateway()->supports, array($this->gateway(), 'supports'))),
+        );
     }
 }
