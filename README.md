@@ -1,9 +1,10 @@
 # === PAYDUNYA Woocommerce Payment Gateway ===
 Contributors: PAYDUNYA
 Tags: woocommerce, payment gateway, mobile wallet, payment, mobilemoney, mobile money, orange, senegal, orange money, card payment, card, bank, benin, cote d'ivoire, mtn, wari, free money, wizall money, wizall, visa, master card
-Requires at least: 5.0.8
-Tested up to: 5.5.1
-Stable tag: 1.1.7
+Requires at least: 5.8
+Requires PHP: 7.4
+Tested up to: 6.9
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -98,6 +99,17 @@ __*You can select the radio button next to the PAYDUNYA from the list of payment
 
 
 ## == Changelog ==
+
+## = 1.2.0 =
+-   Security: an order is only marked as paid after the invoice is confirmed with the PAYDUNYA API and matches the order (same invoice token, same order id, same amount).
+-   Security: an invoice token can no longer be reused to pay another order.
+-   Security: the IPN is refused when the master key is empty, compared with hash_equals and always re-confirmed with the API.
+-   Security: TLS certificates are verified again (WordPress HTTP API instead of cURL with peer verification disabled).
+-   Security: the "token" query parameter is no longer processed on every page; the customer returns to a dedicated endpoint protected by the order key.
+-   Security: API keys are masked in the settings page.
+-   Fix: SMS placeholders {NUMBER} and {MESSAGE}, SMS sent to the order billing phone.
+-   Fix: block checkout settings and icon, XOF currency accepted, HPOS compatibility, prefixed function names.
+-   Change: paid orders follow the WooCommerce default status (processing or completed) instead of being forced to completed.
 
 ## = 2.0.0 =
 -   Second release
