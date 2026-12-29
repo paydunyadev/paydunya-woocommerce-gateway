@@ -1,4 +1,4 @@
-jQuery(document).on("ready", function() {
+jQuery(function() {
     if (jQuery("#woocommerce_paydunya_sms").is(":checked")) {
         jQuery("#woocommerce_paydunya_sms_url").prop("disabled", false);
         jQuery("#woocommerce_paydunya_sms_message").prop("disabled", false);
